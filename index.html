@@ -19,61 +19,8 @@
       --ux-accent: #6A57F2;
       --ux-accent-2: #2F8FE0;
       --ux-accent-soft: rgba(106, 87, 242, .12);
-      --ux-accent-ink: #FFFFFF;
       --ux-mint: #119C72;
       --ux-warn: #D6731E;
-      --ux-danger: #D93A55;
-      --ux-glass: rgba(255, 255, 255, .58);
-      --ux-glass-line: rgba(255, 255, 255, .85);
-      --ux-shadow: rgba(40, 30, 80, .14);
-      --ux-shadow-strong: rgba(40, 30, 80, .3);
-      --ux-grad: linear-gradient(120deg, #7B61FF, #3D8BFF 55%, #1FB89A);
-      --ux-ease: cubic-bezier(.2, .8, .2, 1);
-      --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --ux-page: #07080D;
-        --ux-surface: #13141C;
-        --ux-surface-2: #1A1B25;
-        --ux-surface-3: #252632;
-        --ux-ink: #F4F0E8;
-        --Dưới đây là bản **`index.html`** đầy đủ theo đúng luồng hiện tại: bấm **Getkey Kuzenhub** để lấy link YeuMoney rút gọn (cho link đích `/?key=...`), hiển thị link để người dùng tự copy/dán vượt nhiệm vụ, và khi mở link đích có `?key=...` thì hiện ngay key 12h.
-
-*(Lưu ý: File này chưa được deploy lên Vercel hay chạy kiểm thử trực tiếp sau khi tạo.)*
-
-### Thông tin file
-* **Tên file:** `index.html`
-* **Vị trí file:** Thư mục gốc của project (`kuzen-hub.vercel.app`)
-* **Gói / thư viện ngoài:** Không cần cài thêm; chạy trực tiếp bằng HTML, CSS và Vanilla JavaScript
-
-### Nội dung `index.html`
-
-```html
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KUZENHUB — Getkey & Script</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ux-page: #F4F2EE;
-      --ux-surface: #FFFFFF;
-      --ux-surface-2: #F5F3EF;
-      --ux-surface-3: #EAE7E1;
-      --ux-ink: #16151B;
-      --ux-ink-2: #57535F;
-      --ux-ink-3: #8E8A97;
-      --ux-line: rgba(22, 21, 27, .09);
-      --ux-line-2: rgba(22, 21, 27, .17);
-      --ux-accent: #6A57F2;
-      --ux-accent-2: #2F8FE0;
-      --ux-accent-soft: rgba(106, 87, 242, .12);
-      --ux-mint: #119C72;
       --ux-danger: #D93A55;
       --ux-shadow: rgba(40, 30, 80, .14);
       --ux-shadow-strong: rgba(40, 30, 80, .3);
@@ -98,6 +45,7 @@
         --ux-accent-2: #7DB4FF;
         --ux-accent-soft: rgba(183, 164, 255, .15);
         --ux-mint: #7EE8C0;
+        --ux-warn: #FFB26B;
         --ux-danger: #FF7D8C;
         --ux-shadow: rgba(0, 0, 0, .45);
         --ux-shadow-strong: rgba(0, 0, 0, .72);
@@ -655,6 +603,39 @@
       margin-bottom: 8px;
     }
 
+    .kuzen-task-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ux-ink-2);
+      margin: 0 0 10px;
+    }
+
+    .kuzen-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ux-warn);
+      margin-bottom: 8px;
+    }
+
+    .kuzen-progress {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ux-surface-3);
+      overflow: hidden;
+    }
+
+    .kuzen-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--ux-grad);
+      transition: width .4s var(--ux-ease);
+    }
+
     .kuzen-field {
       width: 100%;
       padding: 10px 12px;
@@ -674,18 +655,9 @@
       font-size: 12px;
     }
 
-    .kuzen-field.is-link {
-      color: var(--ux-accent-2);
-      font-weight: 600;
-      font-size: 12.5px;
-    }
-
     .kuzen-box-foot {
       display: flex;
-      align-items: center;
       justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
       margin-top: 10px;
     }
 
@@ -697,9 +669,6 @@
       color: var(--ux-accent);
       font-size: 12px;
       font-weight: 700;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
     }
 
     .kuzen-msg {
@@ -784,24 +753,24 @@
   <div class="ux kuzen-shell">
     <div class="kuzen-top">
       <span class="kuzen-pill"><span class="kuzen-dot" aria-hidden="true"></span>HWID LOCK • 12H KEY</span>
-      <a class="kuzen-discord" href="[https://discord.gg/YmrYuvKDj](https://discord.gg/YmrYuvKDj)" target="_blank" rel="noopener noreferrer">
+      <a class="kuzen-discord" href="https://discord.gg/YmrYuvKDj" target="_blank" rel="noopener noreferrer">
         Discord Hỗ Trợ
       </a>
     </div>
 
     <header class="kuzen-header">
       <h1 class="kuzen-brand">KUZENHUB</h1>
-      <p class="kuzen-desc">Ấn Getkey để tạo link YeuMoney rút gọn, tự copy/dán vượt nhiệm vụ rồi mở link đích nhận key 12h.</p>
+      <p class="kuzen-desc">Ấn Getkey để mở nhiệm vụ và chờ 60 giây, hệ thống sẽ tự tạo và hiện key 12h.</p>
     </header>
 
     <div class="kuzen-steps" aria-label="Hướng dẫn nhanh">
       <div class="kuzen-step">
-        <b>1. Getkey Kuzenhub</b>
-        <span>Tạo &amp; hiện link rút gọn YeuMoney để copy/dán</span>
+        <b>1. Bắt đầu nhiệm vụ</b>
+        <span>Giữ trang mở và chờ đủ 60 giây đếm ngược</span>
       </div>
       <div class="kuzen-step">
-        <b>2. Mở link đích</b>
-        <span>Vượt xong nhiệm vụ &amp; mở link đích để hiện key</span>
+        <b>2. Nhận key 12h</b>
+        <span>Tự tạo key sau 60s và copy dán vào script</span>
       </div>
     </div>
 
@@ -814,7 +783,7 @@
               <span class="u001-sheen" aria-hidden="true"></span>
               <span class="u001-txt">Getkey Kuzenhub</span>
               <span class="u001-spin" aria-hidden="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/></svg></span>
-              <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b>Đã tạo</span>
+              <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b>Đã xong</span>
             </button>
           </div>
         </div>
@@ -837,15 +806,22 @@
       </div>
     </main>
 
-    <section class="kuzen-box" id="linkBox" hidden>
-      <div class="kuzen-box-title">LINK RÚT GỌN YEUMONEY</div>
-      <input class="kuzen-field is-link" id="linkInput" type="text" readonly />
-      <div class="kuzen-box-foot">
-        <button class="kuzen-copy" type="button" id="copyLinkBtn">Copy Link</button>
-        <a class="kuzen-copy" id="openLinkAnchor" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
+    <!-- Khung nhiệm vụ & chờ 60s -->
+    <section class="kuzen-box" id="taskBox" hidden>
+      <div class="kuzen-box-title">NHIỆM VỤ GETKEY (CHỜ 60 GIÂY)</div>
+      <p class="kuzen-task-text" id="taskDesc">
+        Vui lòng ở lại trang và chờ hoàn tất 60 giây nhiệm vụ; hết giờ hệ thống sẽ tự tạo key 12h cho bạn.
+      </p>
+      <div class="kuzen-timer-row">
+        <span id="taskStatusLabel">Đang chạy nhiệm vụ...</span>
+        <span id="taskCountdown">60s</span>
+      </div>
+      <div class="kuzen-progress" aria-hidden="true">
+        <div class="kuzen-progress-bar" id="taskProgressBar"></div>
       </div>
     </section>
 
+    <!-- Khung hiện key 12h -->
     <section class="kuzen-box" id="keyBox" hidden>
       <div class="kuzen-box-title">KEY 12H KUZENHUB</div>
       <input class="kuzen-field" id="keyInput" type="text" readonly />
@@ -866,24 +842,24 @@
 
     <footer class="kuzen-foot">
       <span>1 Key / 1 Thiết bị (HWID)</span>
-      <a href="[https://discord.gg/YmrYuvKDj](https://discord.gg/YmrYuvKDj)" target="_blank" rel="noopener noreferrer">discord.gg/YmrYuvKDj</a>
+      <a href="https://discord.gg/YmrYuvKDj" target="_blank" rel="noopener noreferrer">discord.gg/YmrYuvKDj</a>
     </footer>
   </div>
 
   <script>
     (function () {
-      const CREATE_LINK_URL = "[https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/create-key-link](https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/create-key-link)";
-      const SCRIPT_LOADER = 'loadstring(game:HttpGet("[https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/getkey.lua](https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/getkey.lua)"))()';
+      const WAIT_SECONDS = 60;
+      const SCRIPT_LOADER = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/getkey.lua"))()';
 
       const getkeyMod = document.getElementById("getkeyModule");
       const scriptMod = document.getElementById("scriptModule");
       const getkeyBtn = document.getElementById("getkeyBtn");
       const scriptBtn = document.getElementById("scriptBtn");
 
-      const linkBox = document.getElementById("linkBox");
-      const linkInput = document.getElementById("linkInput");
-      const copyLinkBtn = document.getElementById("copyLinkBtn");
-      const openLinkAnchor = document.getElementById("openLinkAnchor");
+      const taskBox = document.getElementById("taskBox");
+      const taskStatusLabel = document.getElementById("taskStatusLabel");
+      const taskCountdown = document.getElementById("taskCountdown");
+      const taskProgressBar = document.getElementById("taskProgressBar");
 
       const keyBox = document.getElementById("keyBox");
       const keyInput = document.getElementById("keyInput");
@@ -896,9 +872,21 @@
       const msgBox = document.getElementById("msgBox");
       const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+      let countdownTimer = null;
+      let isRunningTask = false;
+
       function setMsg(text, kind) {
         msgBox.textContent = text;
         msgBox.className = "ux kuzen-msg" + (kind ? " " + kind : "");
+      }
+
+      function createKey12hCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let part = "";
+        for (let i = 0; i < 8; i++) {
+          part += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return "KUZEN-12H-" + part;
       }
 
       function initGlassModule(mod, btn) {
@@ -956,42 +944,48 @@
       const getkeyCtrl = initGlassModule(getkeyMod, getkeyBtn);
       const scriptCtrl = initGlassModule(scriptMod, scriptBtn);
 
-      getkeyBtn.addEventListener("click", async function () {
-        if (getkeyMod.dataset.state === "load") return;
-        getkeyCtrl.setState("load", "Đang tạo link YeuMoney");
-        setMsg("Đang tạo key và rút gọn link YeuMoney...");
+      getkeyBtn.addEventListener("click", function () {
+        if (isRunningTask) return;
+        isRunningTask = true;
 
-        try {
-          const res = await fetch(CREATE_LINK_URL, { method: "POST" });
-          const data = await res.json();
-          if (data.ok && data.shortUrl) {
-            linkInput.value = data.shortUrl;
-            openLinkAnchor.href = data.shortUrl;
-            linkBox.hidden = false;
-
-            let copied = false;
-            try {
-              await navigator.clipboard.writeText(data.shortUrl);
-              copied = true;
-            } catch (_) {
-              copied = false;
-            }
-
-            getkeyCtrl.setState("ok", "Đã tạo link rút gọn", rm ? 1000 : 2400);
-            setMsg(
-              copied
-                ? "Đã hiện và copy link rút gọn YeuMoney! Hãy dán vào trình duyệt để vượt nhiệm vụ."
-                : "Đã hiện link rút gọn YeuMoney! Hãy copy và dán vào trình duyệt để vượt nhiệm vụ.",
-              "ok"
-            );
-          } else {
-            getkeyCtrl.setState("idle", "");
-            setMsg(data.message || "Không tạo được link rút gọn.", "err");
-          }
-        } catch (e) {
-          getkeyCtrl.setState("idle", "");
-          setMsg("Lỗi kết nối server: " + e.message, "err");
+        if (countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
         }
+
+        keyBox.hidden = true;
+        taskBox.hidden = false;
+
+        let remaining = WAIT_SECONDS;
+        taskStatusLabel.textContent = "Đang làm nhiệm vụ...";
+        taskCountdown.textContent = remaining + "s";
+        taskProgressBar.style.width = "0%";
+        getkeyCtrl.setState("load", "Đang chờ 60 giây nhiệm vụ");
+        setMsg("Nhiệm vụ đang chạy, vui lòng chờ đủ 60 giây để tạo key.");
+
+        countdownTimer = setInterval(function () {
+          remaining -= 1;
+          const elapsed = WAIT_SECONDS - Math.max(remaining, 0);
+          const pct = Math.min(100, Math.round((elapsed / WAIT_SECONDS) * 100));
+          taskProgressBar.style.width = pct + "%";
+
+          if (remaining > 0) {
+            taskCountdown.textContent = remaining + "s";
+          } else {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            taskCountdown.textContent = "0s";
+            taskStatusLabel.textContent = "Hoàn tất nhiệm vụ — đang tạo key...";
+
+            const generatedKey = createKey12hCode();
+            keyInput.value = generatedKey;
+            keyBox.hidden = false;
+            isRunningTask = false;
+
+            getkeyCtrl.setState("ok", "Đã tạo key 12h", rm ? 1000 : 2400);
+            setMsg("Đã tạo key 12h thành công! Copy key và dán vào KUZENHUB.", "ok");
+          }
+        }, 1000);
       });
 
       scriptBtn.addEventListener("click", async function () {
@@ -1017,16 +1011,6 @@
         }, rm ? 150 : 500);
       });
 
-      copyLinkBtn.addEventListener("click", async function () {
-        try {
-          await navigator.clipboard.writeText(linkInput.value);
-          copyLinkBtn.textContent = "Đã copy!";
-          setTimeout(function () { copyLinkBtn.textContent = "Copy Link"; }, 1400);
-        } catch (_) {
-          setMsg("Không tự copy được, hãy sao chép thủ công link bên trên.", "err");
-        }
-      });
-
       copyKeyBtn.addEventListener("click", async function () {
         try {
           await navigator.clipboard.writeText(keyInput.value);
@@ -1046,24 +1030,12 @@
           setMsg("Không tự copy được, hãy sao chép thủ công.", "err");
         }
       });
-
-      const params = new URLSearchParams(window.location.search);
-      const keyFromUrl = params.get("key");
-      if (keyFromUrl) {
-        keyInput.value = keyFromUrl.trim();
-        keyBox.hidden = false;
-        getkeyCtrl.setState("ok", "Đã hiện key");
-        setMsg("Key 12h của bạn đã sẵn sàng!", "ok");
-        try {
-          window.history.replaceState({}, "", window.location.pathname);
-        } catch (_) {}
-      }
     })();
   </script>
 
   <div class="kuzen-bottom-ads" aria-label="Quảng cáo">
     <div class="kuzen-ad-slot">
-      <script async fetchpriority="high" data-cfasync="false" src="[https://bauval.org/21/14eb0b04a2da6cad2ec0ffa8ec5887f8](https://bauval.org/21/14eb0b04a2da6cad2ec0ffa8ec5887f8)"></script>
+      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/14eb0b04a2da6cad2ec0ffa8ec5887f8"></script>
       <div id="container-14eb0b04a2da6cad2ec0ffa8ec5887f8"></div>
     </div>
 
@@ -1077,7 +1049,7 @@
           'params' : {}
         };
       </script>
-      <script data-cfasync="false" src="[https://bauval.org/22/1592ba446db0763de6e756b90e909ed4](https://bauval.org/22/1592ba446db0763de6e756b90e909ed4)"></script>
+      <script data-cfasync="false" src="https://bauval.org/22/1592ba446db0763de6e756b90e909ed4"></script>
     </div>
   </div>
 </body>
