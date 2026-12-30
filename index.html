@@ -656,9 +656,16 @@
       border: 1px solid var(--ux-line-2);
       background: var(--ux-surface-2);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--ux-ink);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ux-mint);
       resize: none;
+    }
+
+    .kuzen-field.is-script {
+      color: var(--ux-ink);
+      font-weight: 500;
+      font-size: 12px;
     }
 
     .kuzen-box-foot {
@@ -712,7 +719,6 @@
       text-decoration: underline;
     }
 
-    /* Khu vực đặt 2 khối quảng cáo ở cuối cùng */
     .kuzen-bottom-ads {
       width: min(560px, 100%);
       display: flex;
@@ -767,17 +773,17 @@
 
     <header class="kuzen-header">
       <h1 class="kuzen-brand">KUZENHUB</h1>
-      <p class="kuzen-desc">Vượt link YeuMoney để nhận key 12 giờ hoặc lấy loader script dán vào executor.</p>
+      <p class="kuzen-desc">Ấn Getkey để sang YeuMoney làm nhiệm vụ; mở link đích xong sẽ hiện key 12h ngay.</p>
     </header>
 
     <div class="kuzen-steps" aria-label="Hướng dẫn nhanh">
       <div class="kuzen-step">
         <b>1. Getkey Kuzenhub</b>
-        <span>Mở link rút gọn &amp; tự nhận key 12h</span>
+        <span>Sang YeuMoney làm nhiệm vụ &amp; lấy link đích</span>
       </div>
       <div class="kuzen-step">
-        <b>2. Lấy script</b>
-        <span>Copy loader &amp; nhập key trên game</span>
+        <b>2. Mở link đích</b>
+        <span>Hiện key 12h tự động &amp; copy dán vào game</span>
       </div>
     </div>
 
@@ -815,6 +821,7 @@
       </div>
     </main>
 
+    <!-- Hiện ngay key 12h khi mở link đích có ?token=... -->
     <section class="kuzen-box" id="keyBox" hidden>
       <div class="kuzen-box-title">KEY 12H KUZENHUB</div>
       <input class="kuzen-field" id="keyInput" type="text" readonly />
@@ -825,7 +832,7 @@
 
     <section class="kuzen-box" id="scriptBox" hidden>
       <div class="kuzen-box-title">SCRIPT KUZENHUB</div>
-      <textarea class="kuzen-field" id="scriptTextarea" rows="2" readonly></textarea>
+      <textarea class="kuzen-field is-script" id="scriptTextarea" rows="2" readonly></textarea>
       <div class="kuzen-box-foot">
         <button class="kuzen-copy" type="button" id="copyScriptBtn">Copy Script</button>
       </div>
@@ -921,20 +928,19 @@
       const getkeyCtrl = initGlassModule(getkeyMod, getkeyBtn);
       const scriptCtrl = initGlassModule(scriptMod, scriptBtn);
 
+      // 1. Ấn Getkey Kuzenhub -> gọi create-key-link -> tự chuyển hướng sang YeuMoney
       getkeyBtn.addEventListener("click", async function () {
         if (getkeyMod.dataset.state === "load") return;
-        getkeyCtrl.setState("load", "Đang tạo link lấy key");
-        setMsg("Đang tạo link YeuMoney...");
+        getkeyCtrl.setState("load", "Đang mở trang YeuMoney");
+        setMsg("Đang tạo link rút gọn YeuMoney...");
 
         try {
           const res = await fetch(CREATE_LINK_URL, { method: "POST" });
           const data = await res.json();
           if (data.ok && data.shortUrl) {
-            getkeyCtrl.setState("ok", "Đã tạo link");
-            setMsg("Đang chuyển sang YeuMoney...", "ok");
-            setTimeout(function () {
-              window.location.href = data.shortUrl;
-            }, rm ? 150 : 600);
+            getkeyCtrl.setState("ok", "Đang chuyển hướng");
+            setMsg("Đang chuyển tới YeuMoney...", "ok");
+            window.location.href = data.shortUrl;
           } else {
             getkeyCtrl.setState("idle", "");
             setMsg(data.message || "Không tạo được link lấy key.", "err");
@@ -945,6 +951,7 @@
         }
       });
 
+      // 2. Lấy script
       scriptBtn.addEventListener("click", async function () {
         if (scriptMod.dataset.state === "load") return;
         scriptCtrl.setState("load", "Đang lấy script");
@@ -988,10 +995,11 @@
         }
       });
 
+      // 3. Mở link đích (?token=...) -> tự gọi claim-12h-key và hiện luôn key
       const token = new URLSearchParams(window.location.search).get("token");
       if (token) {
         (async function () {
-          getkeyCtrl.setState("load", "Đang xác minh phiên lấy key");
+          getkeyCtrl.setState("load", "Đang lấy key 12h");
           setMsg("Đang cấp key 12h...");
           try {
             const res = await fetch(CLAIM_KEY_URL, {
@@ -1001,22 +1009,22 @@
             });
             const data = await res.json();
             if (data.ok && data.key) {
-              getkeyCtrl.setState("ok", "Đã nhận key");
+              getkeyCtrl.setState("ok", "Đã hiện key");
               keyInput.value = data.key;
               keyBox.hidden = false;
               setMsg(
                 data.alreadyClaimed
                   ? "Phiên này đã được cấp key trước đó."
-                  : "Nhận key 12h thành công! Dán vào KUZENHUB.",
+                  : "Xong nhiệm vụ! Key 12h của bạn đã sẵn sàng.",
                 "ok"
               );
             } else {
               getkeyCtrl.setState("idle", "");
-              setMsg(data.message || "Phiên không hợp lệ hoặc đã hết hạn.", "err");
+              setMsg(data.message || "Link đích không hợp lệ hoặc đã hết hạn.", "err");
             }
           } catch (e) {
             getkeyCtrl.setState("idle", "");
-            setMsg("Lỗi khi nhận key: " + e.message, "err");
+            setMsg("Lỗi khi lấy key: " + e.message, "err");
           }
         })();
       }
