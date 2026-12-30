@@ -760,7 +760,7 @@
 
     <header class="kuzen-header">
       <h1 class="kuzen-brand">KUZENHUB</h1>
-      <p class="kuzen-desc">Ấn Getkey để mở nhiệm vụ và chờ 60 giây, hệ thống sẽ tự tạo và hiện key 12h.</p>
+      <p class="kuzen-desc">Ấn Getkey để làm nhiệm vụ 60 giây; hết giờ hệ thống tạo và lưu key 12h vào bảng kuzen_keys.</p>
     </header>
 
     <div class="kuzen-steps" aria-label="Hướng dẫn nhanh">
@@ -770,7 +770,7 @@
       </div>
       <div class="kuzen-step">
         <b>2. Nhận key 12h</b>
-        <span>Tự tạo key sau 60s và copy dán vào script</span>
+        <span>Mỗi máy 1 key 12h lưu trên Supabase</span>
       </div>
     </div>
 
@@ -806,11 +806,10 @@
       </div>
     </main>
 
-    <!-- Khung nhiệm vụ & chờ 60s -->
     <section class="kuzen-box" id="taskBox" hidden>
       <div class="kuzen-box-title">NHIỆM VỤ GETKEY (CHỜ 60 GIÂY)</div>
       <p class="kuzen-task-text" id="taskDesc">
-        Vui lòng ở lại trang và chờ hoàn tất 60 giây nhiệm vụ; hết giờ hệ thống sẽ tự tạo key 12h cho bạn.
+        Vui lòng ở lại trang và chờ hoàn tất 60 giây nhiệm vụ; hết giờ hệ thống sẽ tạo và lưu key 12h cho thiết bị.
       </p>
       <div class="kuzen-timer-row">
         <span id="taskStatusLabel">Đang chạy nhiệm vụ...</span>
@@ -821,7 +820,6 @@
       </div>
     </section>
 
-    <!-- Khung hiện key 12h -->
     <section class="kuzen-box" id="keyBox" hidden>
       <div class="kuzen-box-title">KEY 12H KUZENHUB</div>
       <input class="kuzen-field" id="keyInput" type="text" readonly />
@@ -848,8 +846,19 @@
 
   <script>
     (function () {
+      const GENERATE_KEY_URL = "https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/generate-12h-key";
       const WAIT_SECONDS = 60;
       const SCRIPT_LOADER = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/getkey.lua"))()';
+
+      const urlParams = new URLSearchParams(window.location.search);
+      let deviceHwid = (urlParams.get("hwid") || "").trim();
+      if (!deviceHwid) {
+        deviceHwid = localStorage.getItem("kuzen_device_hwid") || "";
+        if (!deviceHwid) {
+          deviceHwid = "WEB-" + Math.random().toString(36).slice(2, 12).toUpperCase();
+          localStorage.setItem("kuzen_device_hwid", deviceHwid);
+        }
+      }
 
       const getkeyMod = document.getElementById("getkeyModule");
       const scriptMod = document.getElementById("scriptModule");
@@ -878,15 +887,6 @@
       function setMsg(text, kind) {
         msgBox.textContent = text;
         msgBox.className = "ux kuzen-msg" + (kind ? " " + kind : "");
-      }
-
-      function createKey12hCode() {
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let part = "";
-        for (let i = 0; i < 8; i++) {
-          part += chars[Math.floor(Math.random() * chars.length)];
-        }
-        return "KUZEN-12H-" + part;
       }
 
       function initGlassModule(mod, btn) {
@@ -963,7 +963,7 @@
         getkeyCtrl.setState("load", "Đang chờ 60 giây nhiệm vụ");
         setMsg("Nhiệm vụ đang chạy, vui lòng chờ đủ 60 giây để tạo key.");
 
-        countdownTimer = setInterval(function () {
+        countdownTimer = setInterval(async function () {
           remaining -= 1;
           const elapsed = WAIT_SECONDS - Math.max(remaining, 0);
           const pct = Math.min(100, Math.round((elapsed / WAIT_SECONDS) * 100));
@@ -971,19 +971,47 @@
 
           if (remaining > 0) {
             taskCountdown.textContent = remaining + "s";
-          } else {
-            clearInterval(countdownTimer);
-            countdownTimer = null;
-            taskCountdown.textContent = "0s";
-            taskStatusLabel.textContent = "Hoàn tất nhiệm vụ — đang tạo key...";
+            return;
+          }
 
-            const generatedKey = createKey12hCode();
-            keyInput.value = generatedKey;
-            keyBox.hidden = false;
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          taskCountdown.textContent = "0s";
+          taskStatusLabel.textContent = "Đang lưu key lên Supabase...";
+
+          try {
+            const res = await fetch(GENERATE_KEY_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ hwid: deviceHwid, elapsedSeconds: WAIT_SECONDS }),
+            });
+            const data = await res.json();
+
+            if (data.ok && data.key) {
+              taskStatusLabel.textContent = data.reused
+                ? "Hoàn tất — đã lấy lại key 12h của máy!"
+                : "Hoàn tất — đã lưu key vào kuzen_keys!";
+              keyInput.value = data.key;
+              keyBox.hidden = false;
+              isRunningTask = false;
+              getkeyCtrl.setState("ok", "Đã có key 12h", rm ? 1000 : 2400);
+              setMsg(
+                data.reused
+                  ? "Thiết bị này đã có key 12h còn hạn. Dán key vào KUZENHUB."
+                  : "Đã tạo và lưu key 12h thành công! Dán key vào KUZENHUB.",
+                "ok"
+              );
+            } else {
+              isRunningTask = false;
+              getkeyCtrl.setState("idle", "");
+              taskStatusLabel.textContent = "Lỗi tạo key";
+              setMsg(data.message || "Không tạo được key 12h.", "err");
+            }
+          } catch (e) {
             isRunningTask = false;
-
-            getkeyCtrl.setState("ok", "Đã tạo key 12h", rm ? 1000 : 2400);
-            setMsg("Đã tạo key 12h thành công! Copy key và dán vào KUZENHUB.", "ok");
+            getkeyCtrl.setState("idle", "");
+            taskStatusLabel.textContent = "Lỗi kết nối";
+            setMsg("Lỗi kết nối server: " + e.message, "err");
           }
         }, 1000);
       });
