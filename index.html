@@ -848,7 +848,7 @@
     (function () {
       const GENERATE_KEY_URL = "https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/generate-12h-key";
       const WAIT_SECONDS = 60;
-      const SCRIPT_LOADER = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/getkey.lua"))()';
+      const SCRIPT_LOADER = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/get/getkey.lua"))()';
 
       const urlParams = new URLSearchParams(window.location.search);
       let deviceHwid = (urlParams.get("hwid") || "").trim();
