@@ -668,9 +668,18 @@
       font-size: 12px;
     }
 
+    .kuzen-field.is-link {
+      color: var(--ux-accent-2);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
     .kuzen-box-foot {
       display: flex;
+      align-items: center;
       justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-top: 10px;
     }
 
@@ -682,6 +691,9 @@
       color: var(--ux-accent);
       font-size: 12px;
       font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
 
     .kuzen-msg {
@@ -773,17 +785,17 @@
 
     <header class="kuzen-header">
       <h1 class="kuzen-brand">KUZENHUB</h1>
-      <p class="kuzen-desc">Ấn Getkey để sang YeuMoney làm nhiệm vụ; mở link đích xong sẽ kiểm tra và hiện key 12h.</p>
+      <p class="kuzen-desc">Ấn Getkey để hiện link YeuMoney, tự copy/dán vượt nhiệm vụ rồi mở link đích nhận key 12h.</p>
     </header>
 
     <div class="kuzen-steps" aria-label="Hướng dẫn nhanh">
       <div class="kuzen-step">
         <b>1. Getkey Kuzenhub</b>
-        <span>Sang YeuMoney làm nhiệm vụ &amp; lấy link đích</span>
+        <span>Hiện link YeuMoney để bạn tự copy/dán vượt</span>
       </div>
       <div class="kuzen-step">
         <b>2. Mở link đích</b>
-        <span>Kiểm tra phiên &amp; hiện key 12h để copy</span>
+        <span>Hoàn tất nhiệm vụ &amp; mở link đích để hiện key</span>
       </div>
     </div>
 
@@ -796,7 +808,7 @@
               <span class="u001-sheen" aria-hidden="true"></span>
               <span class="u001-txt">Getkey Kuzenhub</span>
               <span class="u001-spin" aria-hidden="true"><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/></svg></span>
-              <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b>Xong</span>
+              <span class="u001-done" aria-hidden="true"><b><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></b>Đã tạo</span>
             </button>
           </div>
         </div>
@@ -819,6 +831,17 @@
       </div>
     </main>
 
+    <!-- Hộp hiện link YeuMoney để người dùng tự copy / dán -->
+    <section class="kuzen-box" id="linkBox" hidden>
+      <div class="kuzen-box-title">LINK YEUMONEY (TỰ COPY &amp; DÁN VƯỢT NHIỆM VỤ)</div>
+      <input class="kuzen-field is-link" id="linkInput" type="text" readonly />
+      <div class="kuzen-box-foot">
+        <button class="kuzen-copy" type="button" id="copyLinkBtn">Copy Link</button>
+        <a class="kuzen-copy" id="openLinkAnchor" href="#" target="_blank" rel="noopener noreferrer">Mở tab mới</a>
+      </div>
+    </section>
+
+    <!-- Hộp hiện key 12h khi mở link đích có ?token=... -->
     <section class="kuzen-box" id="keyBox" hidden>
       <div class="kuzen-box-title">KEY 12H KUZENHUB</div>
       <input class="kuzen-field" id="keyInput" type="text" readonly />
@@ -854,6 +877,11 @@
       const scriptMod = document.getElementById("scriptModule");
       const getkeyBtn = document.getElementById("getkeyBtn");
       const scriptBtn = document.getElementById("scriptBtn");
+
+      const linkBox = document.getElementById("linkBox");
+      const linkInput = document.getElementById("linkInput");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const openLinkAnchor = document.getElementById("openLinkAnchor");
 
       const keyBox = document.getElementById("keyBox");
       const keyInput = document.getElementById("keyInput");
@@ -926,18 +954,35 @@
       const getkeyCtrl = initGlassModule(getkeyMod, getkeyBtn);
       const scriptCtrl = initGlassModule(scriptMod, scriptBtn);
 
+      // Ấn Getkey -> hiện link YeuMoney để người dùng tự copy / dán (không tự ép nhảy trang)
       getkeyBtn.addEventListener("click", async function () {
         if (getkeyMod.dataset.state === "load") return;
-        getkeyCtrl.setState("load", "Đang tạo link lấy key");
+        getkeyCtrl.setState("load", "Đang tạo link YeuMoney");
         setMsg("Đang tạo link rút gọn YeuMoney...");
 
         try {
           const res = await fetch(CREATE_LINK_URL, { method: "POST" });
           const data = await res.json();
           if (data.ok && data.shortUrl) {
-            getkeyCtrl.setState("ok", "Đang chuyển hướng");
-            setMsg("Đang chuyển tới YeuMoney...", "ok");
-            window.location.href = data.shortUrl;
+            linkInput.value = data.shortUrl;
+            openLinkAnchor.href = data.shortUrl;
+            linkBox.hidden = false;
+
+            let copied = false;
+            try {
+              await navigator.clipboard.writeText(data.shortUrl);
+              copied = true;
+            } catch (_) {
+              copied = false;
+            }
+
+            getkeyCtrl.setState("ok", "Đã hiện link YeuMoney", rm ? 1000 : 2400);
+            setMsg(
+              copied
+                ? "Đã hiện và copy link YeuMoney! Hãy dán vào trình duyệt để vượt nhiệm vụ."
+                : "Đã hiện link YeuMoney! Hãy copy và dán vào trình duyệt để vượt nhiệm vụ.",
+              "ok"
+            );
           } else {
             getkeyCtrl.setState("idle", "");
             setMsg(data.message || "Không tạo được link lấy key.", "err");
@@ -969,6 +1014,16 @@
             "ok"
           );
         }, rm ? 150 : 500);
+      });
+
+      copyLinkBtn.addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(linkInput.value);
+          copyLinkBtn.textContent = "Đã copy!";
+          setTimeout(function () { copyLinkBtn.textContent = "Copy Link"; }, 1400);
+        } catch (_) {
+          setMsg("Không tự copy được, hãy sao chép thủ công link bên trên.", "err");
+        }
       });
 
       copyKeyBtn.addEventListener("click", async function () {
