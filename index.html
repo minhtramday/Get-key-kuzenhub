@@ -102,12 +102,11 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      padding: 28px 16px 40px;
-      gap: 16px;
+      padding: 28px 16px 36px;
+      gap: 18px;
       isolation: isolate;
     }
 
-    /* Nền lưới + vầng sáng toàn trang để không còn trống trải */
     .scene-bg {
       position: fixed;
       inset: 0;
@@ -713,6 +712,26 @@
       text-decoration: underline;
     }
 
+    /* Khu vực đặt 2 khối quảng cáo ở cuối cùng */
+    .kuzen-bottom-ads {
+      width: min(560px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-top: 4px;
+      max-width: 100%;
+    }
+
+    .kuzen-ad-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
     .u001-live {
       position: absolute;
       width: 1px;
@@ -1003,5 +1022,26 @@
       }
     })();
   </script>
+
+  <!-- 2 khối quảng cáo đặt ở dưới cùng trang -->
+  <div class="kuzen-bottom-ads" aria-label="Quảng cáo">
+    <div class="kuzen-ad-slot">
+      <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/14eb0b04a2da6cad2ec0ffa8ec5887f8"></script>
+      <div id="container-14eb0b04a2da6cad2ec0ffa8ec5887f8"></div>
+    </div>
+
+    <div class="kuzen-ad-slot">
+      <script>
+        atOptions = {
+          'key' : '1592ba446db0763de6e756b90e909ed4',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/1592ba446db0763de6e756b90e909ed4"></script>
+    </div>
+  </div>
 </body>
 </html>
